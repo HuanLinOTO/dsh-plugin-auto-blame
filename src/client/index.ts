@@ -37,6 +37,7 @@ import type {} from '../types.ts'
 import { SuggestionBubbles } from './SuggestionBubbles.tsx'
 import { AutoBlameSection, type AutoBlameSectionInjected } from './AutoBlameSection.tsx'
 import { en, NS, zh, type AutoBlameKey } from './locales.ts'
+import { dicts } from './dictionaries.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap {
@@ -55,6 +56,20 @@ export const inject = ['slots', 'locale', 'connection']
  */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-auto-blame: dictionaries')
+
+  // Opt-in third-language overrides through @huanlin/dsh-plugin-better-locale:
+  // when installed it publishes `ctx.betterLocale` (the override store) and
+  // patches LocaleRuntime.lookup to consult it. `ctx.get` is a non-reactive
+  // read of an optional service, so an absent plugin is a plain no-op.
+  const betterLocale = ctx.get('betterLocale') as
+    | { register(ns: string, dicts: Record<string, Record<string, string>>): () => void }
+    | undefined
+  if (betterLocale) {
+    ctx.effect(
+      () => betterLocale.register(NS, dicts),
+      'dsh-auto-blame: better-locale override dicts',
+    )
+  }
 
   // `ctx.connection` is typed as HostConnectionHandle (host-side merge) when
   // the host connection package is also in the type graph; in a real client

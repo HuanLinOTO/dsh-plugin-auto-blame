@@ -14,8 +14,9 @@ import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import type { AutoBlameProjection, AutoBlameGeneratingPayload, AutoBlameSuggestionsPayload } from './types.ts'
 
 /**
- * Minimal schema: the projection registry calls `schema.parse(value)` to
- * validate the view output before serving it. Our `view` is the identity
+ * Minimal schema: the registry calls `stateSchema.parse(value)` to validate
+ * persisted state before it seeds a fold, and `wire.viewSchema.parse(value)`
+ * for the value before it leaves the host. Our `view` is the identity
  * (state IS the wire value), and the host-side `apply` already guarantees
  * the shape, so a pass-through validator is sufficient. Avoids pulling in
  * zod as a runtime dependency for a bundle-style plugin.
@@ -24,7 +25,7 @@ const autoBlameSchema = {
   parse(value: unknown): unknown {
     return value
   },
-} as never // ErasedDefinition.schema is `{ parse(value): unknown }`; ZodType satisfies it.
+} as never // ProjectionDefinition's schemas are `ZodType`; `{ parse }` satisfies them at runtime.
 
 /**
  * Pure fold: previous state + one committed event → next state. Returns the
@@ -58,10 +59,10 @@ export function registerAutoBlameProjection(ctx: Context): void {
   ctx.inject(['sessionProjections'], (projectionCtx) => {
     projectionCtx.sessionProjections.register<'autoBlame', AutoBlameProjection>({
       key: 'autoBlame',
-      schema: autoBlameSchema,
+      stateSchema: autoBlameSchema,
       init: () => null,
       apply: foldAutoBlame,
-      view: (state) => state,
+      wire: { viewSchema: autoBlameSchema, view: (state) => state },
       stateVersion: 3,
     })
   })
