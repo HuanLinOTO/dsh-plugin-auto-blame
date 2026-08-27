@@ -8,9 +8,9 @@
  *   - `settings.get`  payload: {}                    → { enabled: boolean }
  *   - `settings.set`  payload: { enabled: boolean }  → { enabled: boolean } | error
  *
- * Returns the existing RpcResult shape; business errors use the `internal`
- * code with a descriptive message (the RpcError code union is closed; we do
- * not extend it for plugin-specific failures).
+ * Returns the existing ConnectionRpcResult shape; business errors use the
+ * `internal` code with a descriptive message (the RpcError code union is
+ * closed; we do not extend it for plugin-specific failures).
  *
  * @module @huanlin/dsh-plugin-auto-blame/rpc
  */
@@ -18,7 +18,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 // Type-only: pulls `declare module 'cordis'` merge for `ctx.connection`.
 import type {} from '@deepseek-ai/dsh-client-connection'
-import type { RpcResult } from '@deepseek-ai/dsh-host-apiproxy/api'
+import type { ConnectionRpcResult } from '@deepseek-ai/dsh-client-connection'
 
 /** Wire shape for `auto-blame/settings.get` and `settings.set` responses. */
 export interface SettingsResponse {
@@ -34,12 +34,12 @@ export interface SettingsSetPayload {
 export const CHANNEL = '/auto-blame'
 
 /** Build an RPC ok branch. */
-function ok(value: SettingsResponse): RpcResult<SettingsResponse> {
+function ok(value: SettingsResponse): ConnectionRpcResult<SettingsResponse> {
   return { ok: true, value }
 }
 
 /** Build an RPC error branch using the closed `internal` code (no plugin-specific code). */
-function fail(message: string): RpcResult<SettingsResponse> {
+function fail(message: string): ConnectionRpcResult<SettingsResponse> {
   return { ok: false, error: { code: 'internal', message, details: {} } }
 }
 
@@ -48,8 +48,7 @@ type HostConnectionRpc = {
   readonly rpc: {
     readonly handle: (
       channel: string,
-      handler: (endpoint: string, payload: unknown, signal: AbortSignal) => Promise<RpcResult<unknown>>,
-      options: { readonly authority: 'trusted-host' | 'loopback' },
+      handler: (endpoint: string, payload: unknown, signal: AbortSignal) => Promise<ConnectionRpcResult<unknown>>,
     ) => () => Promise<void>
   }
 }
@@ -99,7 +98,6 @@ export function registerAutoBlameRpc(
             return fail(`unknown endpoint: ${endpoint}`)
         }
       },
-      { authority: 'trusted-host' },
     )
   })
 }

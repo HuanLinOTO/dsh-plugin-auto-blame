@@ -20,10 +20,11 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { PropsRuntime, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 // Type-only: SlotMap merge for 'conversation.composer.dock' + SessionStandardProps
-// (useInput, inputActions, useProjection).
+// (useInput, inputActions).
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+// Type-only: SessionStandardProps merge carrying the useProjection seat.
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 // Type-only: SessionProjectionMap merge so useProjection('autoBlame') type-checks.
-import type {} from '@deepseek-ai/dsh-client-runtime/client'
 import type { AutoBlameProjection } from '../types.ts'
 
 /** Full props: dock runtime share + locale seat. */

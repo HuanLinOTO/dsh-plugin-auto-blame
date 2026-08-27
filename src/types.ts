@@ -90,4 +90,12 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
      */
     autoBlame: AutoBlameProjection
   }
+
+  interface SessionProjectionStateMap {
+    /**
+     * Host fold state of the `autoBlame` unit. Every client-visible key also
+     * appears in {@link SessionProjectionMap}; this state IS the wire value.
+     */
+    autoBlame: AutoBlameProjection
+  }
 }

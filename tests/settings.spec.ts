@@ -11,17 +11,17 @@
  * @module @huanlin/dsh-plugin-auto-blame/tests/settings.spec
  */
 import { describe, expect, it, vi } from 'vitest'
-import type { RpcResult } from '@deepseek-ai/dsh-host-apiproxy/api'
+import type { ConnectionRpcResult } from '@deepseek-ai/dsh-client-connection'
 import { registerAutoBlameRpc, CHANNEL, type SettingsResponse } from '../src/rpc.ts'
 
 /** A captured RPC handler the test drives directly. */
-type RpcHandler = (endpoint: string, payload: unknown, signal: AbortSignal) => Promise<RpcResult<unknown>>
+type RpcHandler = (endpoint: string, payload: unknown, signal: AbortSignal) => Promise<ConnectionRpcResult<unknown>>
 
 /** Stub for the host context: captures the registered channel + handler. */
 interface CtxStub {
   readonly connection: {
     readonly rpc: {
-      readonly handle: (channel: string, handler: RpcHandler, options: { readonly authority: 'trusted-host' | 'loopback' }) => () => Promise<void>
+      readonly handle: (channel: string, handler: RpcHandler) => () => Promise<void>
     }
   }
   readonly inject: (deps: readonly string[], cb: (cctx: CtxStub) => void) => void
@@ -69,14 +69,14 @@ function makeEnabledCell(initial: boolean): {
 const abort = new AbortController().signal
 
 describe('registerAutoBlameRpc — channel registration', () => {
-  it('registers on the /auto-blame channel with trusted-host authority', () => {
+  it('registers on the /auto-blame channel with the two-argument handle contract', () => {
     const { ctx } = makeCtxStub()
     const cell = makeEnabledCell(true)
     const handleSpy = vi.spyOn(ctx.connection.rpc, 'handle')
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     expect(handleSpy).toHaveBeenCalledOnce()
     expect(handleSpy.mock.calls[0][0]).toBe(CHANNEL)
-    expect(handleSpy.mock.calls[0][2]).toEqual({ authority: 'trusted-host' })
+    expect(handleSpy.mock.calls[0]).toHaveLength(2)
   })
 })
 
@@ -86,7 +86,7 @@ describe('auto-blame/settings.get', () => {
     const cell = makeEnabledCell(true)
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
-    const result = await handler('settings.get', {}, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.get', {}, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result).toEqual({ ok: true, value: { enabled: true } })
   })
 
@@ -96,7 +96,7 @@ describe('auto-blame/settings.get', () => {
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
     await handler('settings.set', { enabled: false }, abort)
-    const result = await handler('settings.get', {}, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.get', {}, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result).toEqual({ ok: true, value: { enabled: false } })
   })
 })
@@ -107,7 +107,7 @@ describe('auto-blame/settings.set', () => {
     const cell = makeEnabledCell(true)
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
-    const result = await handler('settings.set', { enabled: false }, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.set', { enabled: false }, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result).toEqual({ ok: true, value: { enabled: false } })
     expect(cell.setCalls).toEqual([{ value: false }])
     expect(cell.get()).toBe(false)
@@ -118,7 +118,7 @@ describe('auto-blame/settings.set', () => {
     const cell = makeEnabledCell(true)
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
-    const result = await handler('settings.set', {}, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.set', {}, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result.ok).toBe(false)
     if (!result.ok) {
       expect(result.error.code).toBe('internal')
@@ -132,7 +132,7 @@ describe('auto-blame/settings.set', () => {
     const cell = makeEnabledCell(true)
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
-    const result = await handler('settings.set', { enabled: 'true' }, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.set', { enabled: 'true' }, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result.ok).toBe(false)
     expect(cell.setCalls).toEqual([])
   })
@@ -142,7 +142,7 @@ describe('auto-blame/settings.set', () => {
     const cell = makeEnabledCell(true)
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
-    const result = await handler('settings.set', null, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.set', null, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result.ok).toBe(false)
     expect(cell.setCalls).toEqual([])
   })
@@ -152,7 +152,7 @@ describe('auto-blame/settings.set', () => {
     const failingSet = async (): Promise<void> => { throw new Error('scope locked') }
     registerAutoBlameRpc(ctx as never, () => true, failingSet)
     const handler = getHandler()!
-    const result = await handler('settings.set', { enabled: false }, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.set', { enabled: false }, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result.ok).toBe(false)
     if (!result.ok) {
       expect(result.error.message).toBe('scope locked')
@@ -164,7 +164,7 @@ describe('auto-blame/settings.set', () => {
     const failingSet = async (): Promise<void> => { throw 'string error' }
     registerAutoBlameRpc(ctx as never, () => true, failingSet)
     const handler = getHandler()!
-    const result = await handler('settings.set', { enabled: false }, abort) as RpcResult<SettingsResponse>
+    const result = await handler('settings.set', { enabled: false }, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result.ok).toBe(false)
     if (!result.ok) {
       expect(result.error.message).toBe('string error')
@@ -178,7 +178,7 @@ describe('unknown endpoint', () => {
     const cell = makeEnabledCell(true)
     registerAutoBlameRpc(ctx as never, cell.get, cell.set)
     const handler = getHandler()!
-    const result = await handler('foo.bar', {}, abort) as RpcResult<SettingsResponse>
+    const result = await handler('foo.bar', {}, abort) as ConnectionRpcResult<SettingsResponse>
     expect(result.ok).toBe(false)
     if (!result.ok) {
       expect(result.error.message).toContain('foo.bar')

@@ -8,9 +8,9 @@
  *   - `settings.get`  payload: {}                    → { enabled: boolean }
  *   - `settings.set`  payload: { enabled: boolean }  → { enabled: boolean } | error
  *
- * Returns the existing RpcResult shape; business errors use the `internal`
- * code with a descriptive message (the RpcError code union is closed; we do
- * not extend it for plugin-specific failures).
+ * Returns the existing ConnectionRpcResult shape; business errors use the
+ * `internal` code with a descriptive message (the RpcError code union is
+ * closed; we do not extend it for plugin-specific failures).
  *
  * @module @huanlin/dsh-plugin-auto-blame/rpc
  */
