@@ -35,7 +35,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from 'schemastery'
-import { settingsNamespace, type SettingsScope } from '@deepseek-ai/dsh-settings'
+import type { SettingsScope } from '@deepseek-ai/dsh-settings'
 // Type-only: pulls `declare module 'cordis'` merge for `ctx.connection`.
 import type {} from '@deepseek-ai/dsh-client-connection'
 // Type-only import of Agent also triggers the cordis Events merge that
@@ -58,7 +58,7 @@ export const name = 'dsh-auto-blame'
 export const inject = ['connection']
 
 /** Settings namespace under which the `enabled` flag persists (`$DSH_HOME/settings.yaml`). */
-export const SETTINGS_NAMESPACE = settingsNamespace('auto-blame')
+export const SETTINGS_NAMESPACE = 'auto-blame'
 
 /**
  * Schemastery schema for the `auto-blame` settings namespace. Identical

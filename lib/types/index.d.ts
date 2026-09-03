@@ -39,7 +39,7 @@ export declare const name = "dsh-auto-blame";
 /** `connection` is required for the RPC channel that backs the settings page. */
 export declare const inject: string[];
 /** Settings namespace under which the `enabled` flag persists (`$DSH_HOME/settings.yaml`). */
-export declare const SETTINGS_NAMESPACE: import("@deepseek-ai/dsh-settings").SettingsNamespace;
+export declare const SETTINGS_NAMESPACE = "auto-blame";
 export interface Config {
     enabled: boolean;
 }

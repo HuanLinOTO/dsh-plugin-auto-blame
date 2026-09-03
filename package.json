@@ -47,7 +47,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.json && tsdown -c tsdown.config.ts",
+    "build": "tsdown -c tsdown.config.ts && tsc -p tsconfig.json",
     "bundle:client": "tsdown -c tsdown.config.ts"
   },
   "peerDependencies": {
