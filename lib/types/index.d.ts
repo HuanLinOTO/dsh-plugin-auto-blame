@@ -13,10 +13,10 @@
  * On success the host appends an `auto-blame/suggestions` session event
  * (non-surface, never enters model-visible history) carrying the three
  * suggestions. The `autoBlame` projection unit folds that event into the
- * `autoBlame` cell, which the api-proxy carrier serves on the history tail
- * page and the `session/projection` push frame. The browser half reads it
- * through `useProjection('autoBlame')` and renders click-to-send bubbles in
- * `conversation.composer.dock`.
+ * `autoBlame` cell, which the Connection projection snapshot serves on the
+ * history tail page and the `session/projection` push frame. The browser
+ * half reads it through `useProjection('autoBlame')` and renders
+ * click-to-send bubbles in `conversation.composer.dock`.
  *
  * Any failure (no `llm` service, no provider/model, LLM error, unparseable
  * output) resolves to null and the listener skips the append — the user sees
@@ -39,7 +39,7 @@ export declare const name = "dsh-auto-blame";
 /** `connection` is required for the RPC channel that backs the settings page. */
 export declare const inject: string[];
 /** Settings namespace under which the `enabled` flag persists (`$DSH_HOME/settings.yaml`). */
-export declare const SETTINGS_NAMESPACE: import("@deepseek-ai/dsh-settings").SettingsNamespace;
+export declare const SETTINGS_NAMESPACE = "auto-blame";
 export interface Config {
     enabled: boolean;
 }

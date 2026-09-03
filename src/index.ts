@@ -13,10 +13,10 @@
  * On success the host appends an `auto-blame/suggestions` session event
  * (non-surface, never enters model-visible history) carrying the three
  * suggestions. The `autoBlame` projection unit folds that event into the
- * `autoBlame` cell, which the api-proxy carrier serves on the history tail
- * page and the `session/projection` push frame. The browser half reads it
- * through `useProjection('autoBlame')` and renders click-to-send bubbles in
- * `conversation.composer.dock`.
+ * `autoBlame` cell, which the Connection projection snapshot serves on the
+ * history tail page and the `session/projection` push frame. The browser
+ * half reads it through `useProjection('autoBlame')` and renders
+ * click-to-send bubbles in `conversation.composer.dock`.
  *
  * Any failure (no `llm` service, no provider/model, LLM error, unparseable
  * output) resolves to null and the listener skips the append — the user sees
@@ -35,7 +35,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from 'schemastery'
-import { settingsNamespace, type SettingsScope } from '@deepseek-ai/dsh-settings'
+import type { SettingsScope } from '@deepseek-ai/dsh-settings'
 // Type-only: pulls `declare module 'cordis'` merge for `ctx.connection`.
 import type {} from '@deepseek-ai/dsh-client-connection'
 // Type-only import of Agent also triggers the cordis Events merge that
@@ -58,7 +58,7 @@ export const name = 'dsh-auto-blame'
 export const inject = ['connection']
 
 /** Settings namespace under which the `enabled` flag persists (`$DSH_HOME/settings.yaml`). */
-export const SETTINGS_NAMESPACE = settingsNamespace('auto-blame')
+export const SETTINGS_NAMESPACE = 'auto-blame'
 
 /**
  * Schemastery schema for the `auto-blame` settings namespace. Identical

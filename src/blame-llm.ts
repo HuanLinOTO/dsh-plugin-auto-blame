@@ -30,7 +30,9 @@ import {
  * @returns the last up-to-three messages, oldest-first.
  */
 export function deriveRecentMessages(session: Session): Message[] {
-  const events = session.events
+  // rc.1 区分 event seq 与 log offset：`session.events` 数组已被移除，
+  // 遍历改用 snapshotEvents()（默认覆盖整个 log 的不可变快照）。
+  const events = session.snapshotEvents()
   const messages: Message[] = []
   for (const event of events) {
     const message = projectEventMessage(event)

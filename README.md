@@ -28,13 +28,15 @@
 - **失败静默**：LLM 失败 / 解析失败 → 不 append 事件，不显示气泡
 - **点击发送**：走 InputBar 同一路径（`inputActions.setDraft + submit`）
 - **下一轮清空**：新 turn 开始时 projection 归零，旧气泡立即消失
+- **适配 v0.1.2-rc.1**：事件遍历改 `session.snapshotEvents()`（rc.1 区分 event seq 与 log offset，移除 `session.events` 数组）
+- **不发布 `./invariant`**：本插件没有独立可分歧的运行时观察（turn-stopping 监听是单一确定性路径），按 rc.1 收紧后的 invariant 规则省略其源码与 wiring
 
 ## 开发
 
 ```sh
 pnpm run typecheck    # tsc --noEmit
 pnpm test             # vitest run（28 个单测）
-pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
+pnpm run build        # tsc + tsdown → lib/index.js, lib/client.js
 pnpm run bundle:client # 只构建 client bundle
 ```
 

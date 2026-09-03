@@ -20,12 +20,16 @@
  * @module @huanlin/dsh-plugin-auto-blame/client
  */
 
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
 // Type-only: pulls the client connection Context merge (ctx.connection).
 import type {} from '@deepseek-ai/dsh-client-connection/client'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+// Type-only: pulls the SlotRegistry service merge (ctx.slots).
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+// Type-only: pulls the ui-session SessionStandardProps merge (useProjection).
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 // Type-only: pulls the shell's SlotMap merges (conversation.composer.dock,
 // settings.section) + SessionStandardProps (useInput, inputActions).
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'

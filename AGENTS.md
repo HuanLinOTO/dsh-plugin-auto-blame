@@ -19,7 +19,6 @@ Bundle-style DSH plugin that generates three cynical follow-up prompts after eac
 | File | Role |
 |------|------|
 | `src/index.ts` | Host entry: registers projection unit + settings namespace + turn-stopping listener (gated on `enabled`) + RPC |
-| `src/invariant.ts` | Package invariant companion (empty installer) |
 | `src/types.ts` | `SessionEventMap` + `SessionProjectionMap` + `AutoBlameSettings` declarations |
 | `src/blame-prompt.ts` | Pure functions: system prompt, user prompt builder, response parser |
 | `src/blame-llm.ts` | Runtime: derive recent messages, build LLM call options, drain stream, generate suggestions |
@@ -38,7 +37,7 @@ Bundle-style DSH plugin that generates three cynical follow-up prompts after eac
 ```sh
 pnpm run typecheck    # tsc --noEmit (resolves DSH src through node_modules links)
 pnpm test             # vitest run (39 unit tests)
-pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
+pnpm run build        # tsc + tsdown → lib/index.js, lib/client.js
 ```
 
 ## Data flow
